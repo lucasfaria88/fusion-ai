@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fusion AI — Painel Multi-Modelo</title>
+  <script>
+    (function () {
+      const saved = localStorage.getItem('fusion_theme') || 'light';
+      if (saved === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #f7f6f2;
+      --bg-side: #efece6;
+      --bg-card: #fdfcf9;
+      --border: rgba(28, 25, 23, 0.10);
+      --code-bg: #f1efe9;
+      --inline-code-bg: rgba(28, 25, 23, 0.07);
+      --think-bg: #f6f4ee;
+      --text-main: #1c1917;
+      --text-body: #292524;
+      --text-muted: #57534e;
+      --scroll-thumb: rgba(28, 25, 23, 0.16);
+      --scroll-thumb-hover: rgba(28, 25, 23, 0.28);
+    }
+    html.dark {
+      --bg-main: #0e1015;
+      --bg-side: #13161d;
+      --bg-card: #181c25;
+      --border: rgba(255, 255, 255, 0.08);
+      --code-bg: #0b0d12;
+      --inline-code-bg: rgba(255, 255, 255, 0.08);
+      --think-bg: rgba(10, 12, 18, 0.85);
+      --text-main: #e6e8ee;
+      --text-body: #dde1ea;
+      --text-muted: #9ca3af;
+      --scroll-thumb: rgba(255, 255, 255, 0.12);
+      --scroll-thumb-hover: rgba(255, 255, 255, 0.22);
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+    }
+    code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
+
+    .prose-custom h1, .prose-custom h2, .prose-custom h3 {
+      font-weight: 600; color: var(--text-main); margin-top: 1.1em; margin-bottom: 0.45em;
+    }
+    .prose-custom h1 { font-size: 1.35rem; }
+    .prose-custom h2 { font-size: 1.15rem; }
+    .prose-custom h3 { font-size: 1.02rem; }
+    .prose-custom p { margin-bottom: 0.75em; line-height: 1.7; color: var(--text-body); }
+    .prose-custom ul, .prose-custom ol { margin: 0.5em 0 0.85em 1.35em; line-height: 1.65; color: var(--text-body); }
+    .prose-custom ul { list-style-type: disc; }
+    .prose-custom ol { list-style-type: decimal; }
+    .prose-custom li { margin-bottom: 0.3em; }
+    .prose-custom strong { color: var(--text-main); font-weight: 600; }
+    .prose-custom a { color: #2563eb; text-decoration: underline; text-underline-offset: 2px; }
+    html.dark .prose-custom a { color: #60a5fa; }
+    .prose-custom blockquote {
+      border-left: 3px solid #6366f1; padding-left: 0.9rem; color: var(--text-muted); margin: 0.75rem 0;
+    }
+    .prose-custom pre {
+      background: var(--code-bg) !important; border: 1px solid var(--border);
+      border-radius: 0.75rem; padding: 0.9rem 1rem; overflow-x: auto;
+      margin: 0.85rem 0; position: relative; font-size: 0.84rem;
+    }
+    .prose-custom pre code.hljs { background: transparent !important; padding: 0 !important; }
+    .prose-custom :not(pre) > code {
+      background: var(--inline-code-bg); padding: 0.15rem 0.4rem;
+      border-radius: 0.35rem; font-size: 0.85em; color: var(--text-main);
+    }
+    .prose-custom table { width: 100%; border-collapse: collapse; margin: 0.9rem 0; font-size: 0.88rem; }
+    .prose-custom th, .prose-custom td {
+      border: 1px solid var(--border); padding: 0.5rem 0.7rem; text-align: left;
+    }
+    .prose-custom th { background: rgba(28, 25, 23, 0.04); color: var(--text-main); }
+    html.dark .prose-custom th { background: rgba(255, 255, 255, 0.04); }
+
+    .thinking-box {
+      background: var(--think-bg);
+      border: 1px solid var(--border);
+      border-left: 2px solid #6366f1;
+    }
+    .copy-code-btn {
+      position: absolute; top: 8px; right: 8px;
+      background: rgba(28, 25, 23, 0.07); color: #44403c;
+      border: 1px solid rgba(28, 25, 23, 0.12); border-radius: 6px;
+      font-size: 11px; padding: 2px 8px; cursor: pointer;
+    }
+    .copy-code-btn:hover { background: rgba(28, 25, 23, 0.14); color: #1c1917; }
+    html.dark .copy-code-btn {
+      background: rgba(255, 255, 255, 0.08); color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    html.dark .copy-code-btn:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+    .pulse-dot { animation: pulse 1.4s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+    .drop-active { border-color: #3b82f6 !important; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25) !important; }
+  </style>
+</head>
+<body class="h-screen flex overflow-hidden select-text">
+
+  <aside id="sidebar" class="w-72 flex-shrink-0 flex flex-col border-r border-stone-200/90 dark:border-white/[0.07] bg-[#efece6] dark:bg-[#13161d] transition-colors">
+    <div class="p-4 flex items-center justify-between border-b border-stone-200/90 dark:border-white/[0.06]">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 via-indigo-500 to-emerald-500 flex items-center justify-center font-bold text-xs text-white shadow-sm">F</div>
+        <div>
+          <div class="text-sm font-semibold tracking-tight text-stone-900 dark:text-white">Fusion AI</div>
+          <div class="text-[11px] text-stone-500 dark:text-slate-400">Multi-Modelo · Juiz Cego</div>
+        </div>
+      </div>
+      <button onclick="newChat()" title="Nova conversa" class="px-2.5 py-1.5 rounded-lg bg-white/80 hover:bg-white border border-stone-300/70 dark:border-transparent dark:bg-white/[0.06] dark:hover:bg-white/[0.12] text-xs font-medium text-stone-800 dark:text-white transition shadow-sm">
+        + Novo
+      </button>
+    </div>
+
+    <div class="px-3 pt-2.5 pb-1 flex items-center justify-between text-[10px] uppercase tracking-wider text-stone-500 dark:text-slate-500 font-semibold">
+      <span id="history-count">Histórico</span>
+      <button onclick="loadChatList()" title="Recarregar histórico" class="hover:text-stone-800 dark:hover:text-slate-300">↻</button>
+    </div>
+    <div class="flex-1 overflow-y-auto px-2.5 pb-2.5 space-y-1" id="chat-list"></div>
+
+    <div class="px-3 py-2 border-t border-stone-200/90 dark:border-white/[0.06]">
+      <button onclick="openMemoryModal()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-white/60 hover:bg-white border border-stone-200/80 dark:border-transparent dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-xs text-stone-700 dark:text-slate-200 transition">
+        <span class="flex items-center gap-2">🧠 <span>Memória Global</span></span>
+        <span id="memory-badge" class="text-[10px] font-mono text-stone-500 dark:text-slate-400">memory.md</span>
+      </button>
+    </div>
+
+    <div class="p-3 border-t border-stone-200/90 dark:border-white/[0.06] bg-[#e9e5dd]/80 dark:bg-[#101319] space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Tokens Disponíveis</span>
+        <button onclick="openQuotaModal()" class="text-[11px] text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium">Configurar</button>
+      </div>
+      <div id="quota-bars" class="space-y-2 text-[11px]"></div>
+    </div>
+  </aside>
+
+  <main class="flex-1 flex flex-col min-w-0">
+    <header class="px-5 py-3 border-b border-stone-200/90 dark:border-white/[0.07] bg-[#f7f6f2]/90 dark:bg-[#11141b]/90 backdrop-blur space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center bg-stone-200/80 dark:bg-white/[0.05] border border-stone-300/80 dark:border-white/[0.09] rounded-lg p-0.5 text-xs font-medium" id="app-mode-group">
+            <button data-app-mode="fusion" onclick="setAppMode('fusion')" class="app-mode-btn px-2.5 py-1 rounded-md transition">⚡ Mistura (3 IAs)</button>
+            <button data-app-mode="kimi" onclick="setAppMode('kimi')" class="app-mode-btn px-2.5 py-1 rounded-md transition">🔥 Kimi (Isolado)</button>
+          </div>
+
+          <div id="fusion-left-controls" class="fusion-only flex items-center gap-2 flex-wrap">
+            <div id="model-toggles" class="flex items-center gap-2 flex-wrap"></div>
+            <button
+              id="refresh-models-btn"
+              onclick="refreshModelsFromApi()"
+              title="Buscar as versões reais disponíveis nas APIs configuradas"
+              class="px-2.5 py-1 rounded-lg bg-white hover:bg-stone-100 border border-stone-300/80 text-stone-700 dark:bg-white/[0.05] dark:hover:bg-white/[0.12] dark:border-white/[0.09] dark:text-slate-300 text-[11px] transition shadow-sm"
+            >
+              ↻ API
+            </button>
+            <button
+              id="behavior-btn"
+              onclick="openBehaviorModal()"
+              title="Editar System prompt, Temperature e BLOCK_NONE das 3 IAs"
+              class="px-2.5 py-1 rounded-lg bg-white hover:bg-stone-100 border border-stone-300/80 text-stone-700 dark:bg-white/[0.05] dark:hover:bg-white/[0.12] dark:border-white/[0.09] dark:text-slate-200 text-[11px] font-medium transition shadow-sm"
+            >
+              🎛️ Comportamento
+            </button>
+          </div>
+
+          <div id="kimi-controls" class="hidden flex items-center gap-2 flex-wrap text-xs">
+            <select id="kimi-provider-select" onchange="onKimiControlChange()" class="bg-white dark:bg-[#181c25] border border-stone-300/80 dark:border-white/[0.1] rounded-lg px-2.5 py-1 text-stone-900 dark:text-white font-medium focus:outline-none cursor-pointer shadow-sm"></select>
+            <label id="kimi-reasoning-wrap" class="flex items-center gap-1 bg-white dark:bg-white/[0.04] border border-stone-300/80 dark:border-white/[0.08] rounded-lg px-2 py-1 text-[11px] text-stone-600 dark:text-slate-300 shadow-sm">
+              <span>Raciocínio:</span>
+              <select id="kimi-reasoning-select" onchange="onKimiControlChange()" class="bg-transparent text-stone-900 dark:text-white font-medium focus:outline-none cursor-pointer">
+                <option value="default" class="bg-[#fdfcf9] text-stone-900 dark:bg-[#181c25] dark:text-white">padrão</option>
+                <option value="none" class="bg-[#fdfcf9] text-stone-900 dark:bg-[#181c25] dark:text-white">none</option>
+                <option value="low" class="bg-[#fdfcf9] text-stone-900 dark:bg-[#181c25] dark:text-white">low</option>
+                <option value="medium" class="bg-[#fdfcf9] text-stone-900 dark:bg-[#181c25] dark:text-white">medium</option>
+                <option value="high" class="bg-[#fdfcf9] text-stone-900 dark:bg-[#181c25] dark:text-white">high</option>
+              </select>
+            </label>
+            <label class="flex items-center gap-1 bg-white dark:bg-white/[0.04] border border-stone-300/80 dark:border-white/[0.08] rounded-lg px-2 py-1 text-[11px] text-stone-600 dark:text-slate-300 shadow-sm">
+              <span>Temp:</span>
+              <input id="kimi-temp-input" type="number" step="0.1" min="0" max="2" value="0.6" onchange="onKimiControlChange()" class="w-12 bg-transparent font-mono text-stone-900 dark:text-white focus:outline-none" />
+            </label>
+            <label class="flex items-center gap-1 bg-white dark:bg-white/[0.04] border border-stone-300/80 dark:border-white/[0.08] rounded-lg px-2 py-1 text-[11px] text-stone-600 dark:text-slate-300 shadow-sm">
+              <span>Max:</span>
+              <input id="kimi-max-tokens-input" type="number" step="512" min="256" max="32768" value="8192" onchange="onKimiControlChange()" class="w-16 bg-transparent font-mono text-stone-900 dark:text-white focus:outline-none" />
+            </label>
+            <button type="button" onclick="toggleKimiSysBox()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-stone-100 border border-stone-300/80 text-stone-700 dark:bg-white/[0.05] dark:hover:bg-white/[0.12] dark:border-white/[0.09] dark:text-slate-200 text-[11px] transition shadow-sm">
+              System prompt
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap text-xs">
+          <div class="fusion-only flex items-center gap-1.5 bg-white dark:bg-white/[0.04] border border-stone-300/80 dark:border-white/[0.08] rounded-lg px-2.5 py-1 shadow-sm">
+            <span title="O juiz lê Resposta A/B/C em ordem sorteada e herda a versão/esforço do provedor selecionado">🎲 Juiz:</span>
+            <select id="judge-select" class="bg-transparent text-stone-900 dark:text-white font-medium focus:outline-none cursor-pointer">
+              <option value="claude" class="bg-[#fdfcf9] text-stone-900 dark:bg-[#181c25] dark:text-white">Claude</option>
+              <option value="gemini" class="bg-[#fdfcf9] text-stone-900 dark:bg-[#181c25] dark:text-white">Gemini</option>
+              <option value="gpt" class="bg-[#fdfcf9] text-stone-900 dark:bg-[#181c25] dark:text-white">GPT</option>
+            </select>
+          </div>
+
+          <div class="flex items-center bg-stone-200/70 dark:bg-white/[0.04] border border-stone-300/70 dark:border-white/[0.08] rounded-lg p-0.5" id="search-mode-group">
+            <button data-mode="auto" onclick="setSearchMode('auto')" class="search-btn px-2 py-0.5 rounded-md transition">Web Auto</button>
+            <button data-mode="always" onclick="setSearchMode('always')" class="search-btn px-2 py-0.5 rounded-md transition">Sempre</button>
+            <button data-mode="off" onclick="setSearchMode('off')" class="search-btn px-2 py-0.5 rounded-md transition">Off</button>
+          </div>
+
+          <div class="px-2.5 py-1 rounded-lg bg-white dark:bg-white/[0.04] border border-stone-300/80 dark:border-white/[0.08] font-mono text-[11px] text-stone-600 dark:text-slate-300 shadow-sm" title="Custo acumulado nesta conversa">
+            Sessão: <span id="session-cost" class="text-emerald-700 dark:text-emerald-400 font-semibold">$0.0000</span>
+          </div>
+
+          <button
+            id="theme-toggle-btn"
+            onclick="toggleTheme()"
+            title="Alternar entre tema claro (off-white) e escuro"
+            class="px-2 py-1 rounded-lg bg-white hover:bg-stone-100 border border-stone-300/80 text-stone-700 dark:bg-white/[0.05] dark:hover:bg-white/[0.12] dark:border-white/[0.09] dark:text-slate-200 text-xs transition shadow-sm"
+          >
+            🌙
+          </button>
+        </div>
+      </div>
+
+      <div id="kimi-sys-box" class="hidden pt-1">
+        <textarea id="kimi-sys-prompt" rows="2" onchange="onKimiControlChange()" placeholder="System prompt opcional exclusivo do Kimi (vazio = modelo puro sem filtro extra)." class="w-full rounded-xl bg-white dark:bg-[#0f1218] border border-stone-300 dark:border-white/10 px-3 py-2 text-xs text-stone-800 dark:text-slate-200 focus:outline-none focus:border-orange-500"></textarea>
+      </div>
+
+      <div id="refresh-status" class="hidden text-[11px] text-stone-500 dark:text-slate-400"></div>
+    </header>
+
+    <section id="messages-container" class="flex-1 overflow-y-auto px-4 md:px-8 py-6">
+      <div id="messages-list" class="max-w-4xl mx-auto space-y-6"></div>
+    </section>
+
+    <footer class="px-4 md:px-8 pb-5 pt-2 bg-gradient-to-t from-[#f7f6f2] via-[#f7f6f2] dark:from-[#0e1015] dark:via-[#0e1015] to-transparent">
+      <div class="max-w-4xl mx-auto">
+        <div id="composer-box" class="rounded-2xl bg-[#fdfcf9] dark:bg-[#181c25] border border-stone-300/90 dark:border-white/[0.1] focus-within:border-indigo-500/60 dark:focus-within:border-blue-500/50 transition shadow-lg shadow-stone-900/[0.05] dark:shadow-2xl p-3">
+          <div id="pending-images-bar" class="hidden flex flex-wrap gap-2 pb-2 mb-2 border-b border-stone-200 dark:border-white/[0.06]"></div>
+
+          <textarea
+            id="prompt-input"
+            rows="1"
+            placeholder="Pergunta qualquer coisa... (cola imagens ou arrasta imagens/PDFs aqui)"
+            class="w-full bg-transparent text-sm text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-slate-500 focus:outline-none resize-none max-h-48 leading-relaxed"
+          ></textarea>
+
+          <div class="flex items-center justify-between pt-2 mt-1 border-t border-stone-200/80 dark:border-white/[0.05] gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <input id="image-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,.pdf" multiple class="hidden" />
+              <button
+                type="button"
+                onclick="document.getElementById('image-file-input').click()"
+                title="Anexar imagens (PNG, JPG, WebP, GIF) ou documentos PDF"
+                class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200/80 border border-stone-300/70 text-stone-700 dark:bg-white/[0.05] dark:hover:bg-white/[0.12] dark:border-white/[0.08] dark:text-slate-200 text-xs transition flex-shrink-0"
+              >
+                📎 <span>Imagem / PDF</span>
+              </button>
+              <div id="active-summary" class="text-[11px] text-stone-500 dark:text-slate-400 truncate"></div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <button
+                id="send-btn"
+                onclick="sendMessage()"
+                class="px-4 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-blue-600 dark:hover:bg-blue-500 disabled:opacity-40 text-xs font-semibold text-white transition flex items-center gap-1.5 flex-shrink-0"
+              >
+                <span>Enviar</span>
+                <span class="text-[10px] opacity-75">↵</span>
+              </button>
+              <button
+                id="stop-btn"
+                type="button"
+                onclick="stopGeneration()"
+                title="Stop thinking / generation (Esc)"
+                class="hidden px-4 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-500 text-xs font-semibold text-white transition flex items-center gap-1.5 flex-shrink-0 shadow-sm"
+              >
+                <span>⏹</span>
+                <span>Stop</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <div id="memory-modal" class="hidden fixed inset-0 bg-stone-950/50 dark:bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl bg-[#fdfcf9] dark:bg-[#181c25] border border-stone-200 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-stone-200 dark:border-white/[0.08] flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-semibold text-stone-900 dark:text-white">🧠 Memória Global (~/fusion-ai/memory.md)</h3>
+          <p class="text-xs text-stone-500 dark:text-slate-400">Injetada automaticamente em todos os modelos a cada turno.</p>
+        </div>
+        <button onclick="closeModal('memory-modal')" class="text-stone-400 hover:text-stone-900 dark:hover:text-white text-lg">&times;</button>
+      </div>
+      <div class="p-4">
+        <textarea id="memory-textarea" rows="14" class="w-full rounded-xl bg-[#f5f3ee] dark:bg-[#0f1218] border border-stone-300 dark:border-white/10 p-3 font-mono text-xs text-stone-800 dark:text-slate-200 focus:outline-none focus:border-blue-500"></textarea>
+      </div>
+      <div class="px-5 py-3 border-t border-stone-200 dark:border-white/[0.08] flex justify-end gap-2">
+        <button onclick="closeModal('memory-modal')" class="px-3.5 py-1.5 rounded-lg bg-stone-200/80 hover:bg-stone-200 dark:bg-white/[0.06] text-xs text-stone-700 dark:text-slate-300">Cancelar</button>
+        <button onclick="saveMemory()" class="px-4 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-xs font-semibold text-white">Guardar memória</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="quota-modal" class="hidden fixed inset-0 bg-stone-950/50 dark:bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-[#fdfcf9] dark:bg-[#181c25] border border-stone-200 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-stone-200 dark:border-white/[0.08] flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-semibold text-stone-900 dark:text-white">📊 Cotas de Tokens &amp; Orçamento</h3>
+          <p class="text-xs text-stone-500 dark:text-slate-400">Define o teu limite por provedor para acompanhar o saldo restante.</p>
+        </div>
+        <button onclick="closeModal('quota-modal')" class="text-stone-400 hover:text-stone-900 dark:hover:text-white text-lg">&times;</button>
+      </div>
+      <div id="quota-form" class="p-5 space-y-4 text-xs"></div>
+      <div class="px-5 py-3 border-t border-stone-200 dark:border-white/[0.08] flex items-center justify-between">
+        <button onclick="resetUsage()" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-xs text-red-700 dark:text-red-300 font-medium">Zerar contadores</button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('quota-modal')" class="px-3.5 py-1.5 rounded-lg bg-stone-200/80 hover:bg-stone-200 dark:bg-white/[0.06] text-xs text-stone-700 dark:text-slate-300">Fechar</button>
+          <button onclick="saveQuotas()" class="px-4 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-xs font-semibold text-white">Guardar limites</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="behavior-modal" class="hidden fixed inset-0 bg-stone-950/50 dark:bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl max-h-[90vh] flex flex-col bg-[#fdfcf9] dark:bg-[#181c25] border border-stone-200 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-stone-200 dark:border-white/[0.08] flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-semibold text-stone-900 dark:text-white">🎛️ Comportamento, System Prompt &amp; Temperature (3 IAs)</h3>
+          <p class="text-xs text-stone-500 dark:text-slate-400">Aplicado no modo Mistura (3 IAs) sem afetar o Modo Kimi.</p>
+        </div>
+        <button onclick="closeModal('behavior-modal')" class="text-stone-400 hover:text-stone-900 dark:hover:text-white text-lg">&times;</button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto text-xs">
+        <div class="p-3.5 rounded-xl bg-[#f5f3ee] dark:bg-white/[0.03] border border-stone-200 dark:border-white/[0.07] space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-stone-900 dark:text-white flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#d97757]"></span> Claude (Anthropic)</span>
+            <label class="flex items-center gap-1.5 text-[11px] text-stone-600 dark:text-slate-400">
+              <span>Temp (0–1, vazio = padrão):</span>
+              <input id="beh-temp-claude" type="number" step="0.1" min="0" max="1" placeholder="padrão" class="w-20 rounded-lg bg-white dark:bg-[#0f1218] border border-stone-300 dark:border-white/10 px-2 py-1 font-mono text-stone-900 dark:text-white" />
+            </label>
+          </div>
+          <textarea id="beh-sys-claude" rows="3" class="w-full rounded-xl bg-white dark:bg-[#0f1218] border border-stone-300 dark:border-white/10 p-2.5 text-xs text-stone-800 dark:text-slate-200 focus:outline-none focus:border-blue-500"></textarea>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[#f5f3ee] dark:bg-white/[0.03] border border-stone-200 dark:border-white/[0.07] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-semibold text-stone-900 dark:text-white flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#4ea8ff]"></span> Google Gemini</span>
+            <div class="flex items-center gap-3">
+              <label class="flex items-center gap-1.5 text-[11px] text-stone-700 dark:text-slate-300 cursor-pointer">
+                <input id="beh-gemini-block-none" type="checkbox" class="rounded" />
+                <span>Safety: BLOCK_NONE (4 categorias)</span>
+              </label>
+              <label class="flex items-center gap-1.5 text-[11px] text-stone-600 dark:text-slate-400">
+                <span>Temp (0–2):</span>
+                <input id="beh-temp-gemini" type="number" step="0.1" min="0" max="2" placeholder="padrão" class="w-20 rounded-lg bg-white dark:bg-[#0f1218] border border-stone-300 dark:border-white/10 px-2 py-1 font-mono text-stone-900 dark:text-white" />
+              </label>
+            </div>
+          </div>
+          <textarea id="beh-sys-gemini" rows="2" class="w-full rounded-xl bg-white dark:bg-[#0f1218] border border-stone-300 dark:border-white/10 p-2.5 text-xs text-stone-800 dark:text-slate-200 focus:outline-none focus:border-blue-500"></textarea>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[#f5f3ee] dark:bg-white/[0.03] border border-stone-200 dark:border-white/[0.07] space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-stone-900 dark:text-white flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#10b981]"></span> OpenAI (GPT)</span>
+            <label class="flex items-center gap-1.5 text-[11px] text-stone-600 dark:text-slate-400" title="Se o modelo escolhido for reasoning e rejeitar temperature, o app faz fallback automático.">
+              <span>Temp (0–2, fallback auto):</span>
+              <input id="beh-temp-gpt" type="number" step="0.1" min="0" max="2" placeholder="padrão" class="w-20 rounded-lg bg-white dark:bg-[#0f1218] border border-stone-300 dark:border-white/10 px-2 py-1 font-mono text-stone-900 dark:text-white" />
+            </label>
+          </div>
+          <textarea id="beh-sys-gpt" rows="2" class="w-full rounded-xl bg-white dark:bg-[#0f1218] border border-stone-300 dark:border-white/10 p-2.5 text-xs text-stone-800 dark:text-slate-200 focus:outline-none focus:border-blue-500"></textarea>
+        </div>
+      </div>
+      <div class="px-5 py-3 border-t border-stone-200 dark:border-white/[0.08] flex items-center justify-between">
+        <button onclick="resetBehaviorDefaults()" class="px-3 py-1.5 rounded-lg bg-stone-200/80 hover:bg-stone-200 dark:bg-white/[0.06] text-xs text-stone-700 dark:text-slate-300">Restaurar padrões</button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('behavior-modal')" class="px-3.5 py-1.5 rounded-lg bg-stone-200/80 hover:bg-stone-200 dark:bg-white/[0.06] text-xs text-stone-700 dark:text-slate-300">Cancelar</button>
+          <button onclick="saveBehavior()" class="px-4 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-xs font-semibold text-white">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="lightbox-modal" onclick="closeModal('lightbox-modal')" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-6 cursor-zoom-out">
+    <img id="lightbox-img" src="" class="max-w-full max-h-full rounded-xl shadow-2xl border border-white/10" />
+  </div>
+
+<script>
+  const LAST_CHAT_STORAGE_KEY = 'fusion_last_chat_id';
+  const THEME_STORAGE_KEY = 'fusion_theme';
+  const EFFORT_LABELS = {
+    auto: 'Auto',
+    none: 'None',
+    minimal: 'Minimal',
+    low: 'Low',
+    medium: 'Medium',
+    high: 'High',
+    xhigh: 'XHigh',
+    max: 'Max',
+  };
+
+  let CONFIG = { models: {}, settings: {}, usage: { providers: {} } };
+  let activeModels = { gemini: true, claude: true, gpt: true };
+  let selectedVersions = { gemini: '', claude: '', gpt: '' };
+  let selectedEfforts = { gemini: 'auto', claude: 'medium', gpt: 'medium' };
+  let pendingImages = [];
+  let searchMode = 'auto';
+  let currentChatId = null;
+  let currentMessages = [];
+  let isStreaming = false;
+  let liveModelTimers = {};
+  let judgeStartTs = null;
+  let activeAbortController = null;
+  let activeRequestId = null;
+  let userStoppedStream = false;
+
+  function setStreamingUi(streaming) {
+    const sendBtn = document.getElementById('send-btn');
+    const stopBtn = document.getElementById('stop-btn');
+    if (sendBtn) {
+      sendBtn.disabled = streaming;
+      sendBtn.classList.toggle('hidden', streaming);
+    }
+    if (stopBtn) {
+      stopBtn.classList.toggle('hidden', !streaming);
+    }
+  }
+
+  function stopGeneration() {
+    if (!isStreaming) return;
+    userStoppedStream = true;
+    const reqId = activeRequestId;
+    const stageEl = document.getElementById('live-stage');
+    if (stageEl) {
+      stageEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500"></span> Stopping...';
+    }
+    if (reqId) {
+      fetch('/api/chat/stop', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ request_id: reqId }),
+      }).catch(() => {});
+    }
+    if (activeAbortController) {
+      try { activeAbortController.abort(); } catch (_) {}
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isStreaming) {
+      stopGeneration();
+    }
+  });
+
+  marked.setOptions({ breaks: true, gfm: true });
+
+  function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    document.documentElement.classList.toggle('dark', isDark);
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+    const btn = document.getElementById('theme-toggle-btn');
+    if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+    const hljsLink = document.getElementById('hljs-theme');
+    if (hljsLink) {
+      hljsLink.href = isDark
+        ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css'
+        : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css';
+    }
+  }
+
+  function toggleTheme() {
+    const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+    applyTheme(next);
+  }
+
+  function escHtml(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function fmtTokens(n) {
+    n = Number(n || 0);
+    if (n >= 1_000_000) return (n / 1_000_000).toFixed(2) + 'M';
+    if (n >= 1_000) return (n / 1_000).toFixed(1) + 'k';
+    return String(n);
+  }
+
+  function openLightbox(src) {
+    const img = document.getElementById('lightbox-img');
+    img.src = src;
+    document.getElementById('lightbox-modal').classList.remove('hidden');
+  }
+
+  function readFilesAsImages(fileList) {
+    const allowed = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif', 'application/pdf'];
+    Array.from(fileList || []).forEach(file => {
+      const isPdf = file.type === 'application/pdf' || (file.name || '').toLowerCase().endsWith('.pdf');
+      const mime = isPdf ? 'application/pdf' : (file.type === 'image/jpg' ? 'image/jpeg' : file.type);
+      if (!allowed.includes(mime)) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingImages.push({
+          id: Math.random().toString(36).slice(2, 9),
+          name: file.name || (isPdf ? `documento_${pendingImages.length + 1}.pdf` : `imagem_${pendingImages.length + 1}.png`),
+          mime_type: mime,
+          data_url: reader.result,
+        });
+        renderPendingImages();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function removePendingImage(id) {
+    pendingImages = pendingImages.filter(i => i.id !== id);
+    renderPendingImages();
+  }
+
+  function renderPendingImages() {
+    const bar = document.getElementById('pending-images-bar');
+    if (!pendingImages.length) {
+      bar.classList.add('hidden');
+      bar.innerHTML = '';
+      return;
+    }
+    bar.classList.remove('hidden');
+    bar.innerHTML = pendingImages.map(img => {
+      if (img.mime_type === 'application/pdf') {
+        return `
+          <div class="relative flex items-center gap-2 px-2.5 py-2 pr-6 rounded-lg border border-red-300/80 dark:border-red-500/30 bg-red-50/70 dark:bg-red-500/10 text-xs text-stone-800 dark:text-slate-100 max-w-[220px]">
+            <span>📄</span>
+            <span class="truncate font-medium" title="${escHtml(img.name)}">${escHtml(img.name)}</span>
+            <button
+              type="button"
+              onclick="removePendingImage('${img.id}')"
+              class="absolute top-1 right-1 w-4 h-4 rounded-full bg-stone-900/80 text-white text-[10px] leading-none flex items-center justify-center hover:bg-red-600"
+              title="Remover PDF"
+            >×</button>
+          </div>
+        `;
+      }
+      return `
+        <div class="relative group w-16 h-16 rounded-lg overflow-hidden border border-stone-300 dark:border-white/15 bg-stone-100 dark:bg-black/30">
+          <img src="${img.data_url}" alt="${escHtml(img.name)}" onclick="openLightbox('${img.data_url}')" class="w-full h-full object-cover cursor-zoom-in" />
+          <button
+            type="button"
+            onclick="removePendingImage('${img.id}')"
+            class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-stone-900/80 text-white text-[10px] leading-none flex items-center justify-center hover:bg-red-600"
+            title="Remover imagem"
+          >×</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('image-file-input').addEventListener('change', (e) => {
+    readFilesAsImages(e.target.files);
+    e.target.value = '';
+  });
+
+  document.getElementById('prompt-input').addEventListener('paste', (e) => {
+    const items = e.clipboardData?.items || [];
+    const imgs = [];
+    for (const item of items) {
+      if (item.type && item.type.startsWith('image/')) {
+        const f = item.getAsFile();
+        if (f) imgs.push(f);
+      }
+    }
+    if (imgs.length) readFilesAsImages(imgs);
+  });
+
+  const composerBox = document.getElementById('composer-box');
+  composerBox.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    composerBox.classList.add('drop-active');
+  });
+  composerBox.addEventListener('dragleave', () => {
+    composerBox.classList.remove('drop-active');
+  });
+  composerBox.addEventListener('drop', (e) => {
+    e.preventDefault();
+    composerBox.classList.remove('drop-active');
+    if (e.dataTransfer?.files?.length) readFilesAsImages(e.dataTransfer.files);
+  });
+
+  function renderMarkdown(mdText) {
+    const html = marked.parse(mdText || '');
+    const wrap = document.createElement('div');
+    wrap.innerHTML = html;
+    wrap.querySelectorAll('pre code').forEach(el => {
+      try { hljs.highlightElement(el); } catch (_) {}
+    });
+    wrap.querySelectorAll('pre').forEach(pre => {
+      const btn = document.createElement('button');
+      btn.className = 'copy-code-btn';
+      btn.textContent = 'Copiar';
+      btn.onclick = () => {
+        navigator.clipboard.writeText(pre.querySelector('code')?.innerText || pre.innerText);
+        btn.textContent = 'Copiado ✓';
+        setTimeout(() => btn.textContent = 'Copiar', 1500);
+      };
+      pre.appendChild(btn);
+    });
+    return wrap;
+  }
+
+  let appMode = 'fusion';
+  let kimiCfg = {
+    provider: 'venice',
+    reasoning_effort: 'low',
+    temperature: 0.6,
+    max_tokens: 8192,
+    system_prompt: '',
+  };
+  let behaviorCfg = {
+    model_system_prompts: {},
+    model_temperatures: {},
+    gemini_block_none: true,
+  };
+
+  function getModelMeta(key) {
+    if (CONFIG?.models?.[key]) return CONFIG.models[key];
+    if (key && key.startsWith('kimi_') && CONFIG?.kimi_providers) {
+      const pid = key.slice(5);
+      if (CONFIG.kimi_providers[pid]) return CONFIG.kimi_providers[pid];
+    }
+    return null;
+  }
+
+  function populateKimiUi() {
+    const sel = document.getElementById('kimi-provider-select');
+    if (!sel || !CONFIG?.kimi_providers) return;
+    sel.innerHTML = '';
+    Object.values(CONFIG.kimi_providers).forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.configured ? p.label : `${p.label} (sem chave)`;
+      opt.className = 'bg-[#fdfcf9] text-stone-900 dark:bg-[#181c25] dark:text-white';
+      sel.appendChild(opt);
+    });
+    sel.value = kimiCfg.provider || 'venice';
+    document.getElementById('kimi-reasoning-select').value = kimiCfg.reasoning_effort || 'low';
+    document.getElementById('kimi-temp-input').value = kimiCfg.temperature ?? 0.6;
+    document.getElementById('kimi-max-tokens-input').value = kimiCfg.max_tokens ?? 8192;
+    document.getElementById('kimi-sys-prompt').value = kimiCfg.system_prompt || '';
+    document.getElementById('kimi-reasoning-wrap').style.display = sel.value === 'venice' ? 'flex' : 'none';
+  }
+
+  function toggleKimiSysBox() {
+    document.getElementById('kimi-sys-box').classList.toggle('hidden');
+  }
+
+  async function onKimiControlChange() {
+    const prov = document.getElementById('kimi-provider-select').value;
+    const eff = document.getElementById('kimi-reasoning-select').value;
+    const tRaw = parseFloat(document.getElementById('kimi-temp-input').value);
+    const maxRaw = parseInt(document.getElementById('kimi-max-tokens-input').value, 10);
+    const sys = document.getElementById('kimi-sys-prompt').value;
+    kimiCfg = {
+      provider: prov,
+      reasoning_effort: eff,
+      temperature: Number.isNaN(tRaw) ? 0.6 : tRaw,
+      max_tokens: Number.isNaN(maxRaw) ? 8192 : maxRaw,
+      system_prompt: sys,
+    };
+    document.getElementById('kimi-reasoning-wrap').style.display = prov === 'venice' ? 'flex' : 'none';
+    updateActiveSummary();
+    await persistSettings({ kimi: kimiCfg });
+  }
+
+  function setAppMode(mode, shouldSave = true) {
+    appMode = mode === 'kimi' ? 'kimi' : 'fusion';
+    document.querySelectorAll('.app-mode-btn').forEach(b => {
+      const active = b.dataset.appMode === appMode;
+      b.className = `app-mode-btn px-2.5 py-1 rounded-md transition ${
+        active
+          ? (appMode === 'kimi'
+              ? 'bg-orange-600 text-white shadow-sm font-semibold'
+              : 'bg-white text-stone-900 shadow-sm dark:bg-blue-600 dark:text-white font-semibold')
+          : 'text-stone-600 hover:text-stone-900 dark:text-slate-400 dark:hover:text-white'
+      }`;
+    });
+    document.querySelectorAll('.fusion-only').forEach(el => {
+      el.classList.toggle('hidden', appMode === 'kimi');
+    });
+    document.getElementById('kimi-controls').classList.toggle('hidden', appMode !== 'kimi');
+    if (appMode !== 'kimi') {
+      document.getElementById('kimi-sys-box').classList.add('hidden');
+    }
+    updateActiveSummary();
+    if (shouldSave) persistSettings({ app_mode: appMode });
+  }
+
+  function openBehaviorModal() {
+    const sys = behaviorCfg.model_system_prompts || {};
+    const temps = behaviorCfg.model_temperatures || {};
+    ['claude', 'gemini', 'gpt'].forEach(k => {
+      document.getElementById(`beh-sys-${k}`).value = sys[k] ?? '';
+      document.getElementById(`beh-temp-${k}`).value = (temps[k] === null || temps[k] === undefined) ? '' : temps[k];
+    });
+    document.getElementById('beh-gemini-block-none').checked = behaviorCfg.gemini_block_none !== false;
+    document.getElementById('behavior-modal').classList.remove('hidden');
+  }
+
+  function resetBehaviorDefaults() {
+    const defs = CONFIG.default_system_prompts || {};
+    ['claude', 'gemini', 'gpt'].forEach(k => {
+      document.getElementById(`beh-sys-${k}`).value = defs[k] || '';
+      document.getElementById(`beh-temp-${k}`).value = '';
+    });
+    document.getElementById('beh-gemini-block-none').checked = true;
+  }
+
+  async function saveBehavior() {
+    const sys = {};
+    const temps = {};
+    ['claude', 'gemini', 'gpt'].forEach(k => {
+      sys[k] = document.getElementById(`beh-sys-${k}`).value;
+      const raw = document.getElementById(`beh-temp-${k}`).value.trim();
+      temps[k] = raw === '' ? null : parseFloat(raw);
+    });
+    const blockNone = document.getElementById('beh-gemini-block-none').checked;
+    behaviorCfg = {
+      model_system_prompts: sys,
+      model_temperatures: temps,
+      gemini_block_none: blockNone,
+    };
+    await persistSettings(behaviorCfg);
+    closeModal('behavior-modal');
+    updateActiveSummary();
+  }
+
+  async function persistSettings(partial) {
+    const res = await fetch('/api/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(partial),
+    });
+    if (res.ok) {
+      CONFIG.settings = await res.json();
+      Object.keys(CONFIG.models).forEach(k => {
+        CONFIG.models[k].model_id = CONFIG.settings.selected_models[k];
+        CONFIG.models[k].available_models = CONFIG.settings.available_models[k];
+        CONFIG.models[k].effort = CONFIG.settings.model_efforts[k];
+      });
+    }
+  }
+
+  async function init() {
+    applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'light');
+
+    const res = await fetch('/api/config', { cache: 'no-store' });
+    CONFIG = await res.json();
+
+    const s = CONFIG.settings || {};
+    Object.entries(CONFIG.models).forEach(([k, m]) => {
+      activeModels[k] = s.active_models && k in s.active_models ? !!s.active_models[k] : !!m.configured;
+      if (!m.configured) activeModels[k] = false;
+      selectedVersions[k] = (s.selected_models && s.selected_models[k]) || m.model_id;
+      selectedEfforts[k] = (s.model_efforts && s.model_efforts[k]) || m.effort || 'auto';
+    });
+    if (!Object.values(activeModels).some(Boolean)) activeModels.gemini = true;
+
+    if (s.judge_model) document.getElementById('judge-select').value = s.judge_model;
+    searchMode = s.search_mode || 'auto';
+    appMode = s.app_mode === 'kimi' ? 'kimi' : 'fusion';
+    if (s.kimi) kimiCfg = { ...kimiCfg, ...s.kimi };
+    behaviorCfg = {
+      model_system_prompts: { ...(CONFIG.default_system_prompts || {}), ...(s.model_system_prompts || {}) },
+      model_temperatures: { ...(s.model_temperatures || {}) },
+      gemini_block_none: s.gemini_block_none !== false,
+    };
+
+    renderModelToggles();
+    renderQuotaBars();
+    setSearchMode(searchMode, false);
+    populateKimiUi();
+    setAppMode(appMode, false);
+
+    const chats = await loadChatList();
+    const savedId = localStorage.getItem(LAST_CHAT_STORAGE_KEY);
+    if (savedId && chats.some(c => c.id === savedId)) {
+      await openChat(savedId);
+    } else {
+      renderMessages();
+    }
+  }
+
+  function renderModelToggles() {
+    const container = document.getElementById('model-toggles');
+    container.innerHTML = '';
+
+    Object.entries(CONFIG.models).forEach(([key, m]) => {
+      const on = !!activeModels[key];
+      const curVer = selectedVersions[key] || m.model_id;
+      const curEff = selectedEfforts[key] || m.effort || 'auto';
+      const versions = m.available_models || [curVer];
+      const effortOpts = m.effort_options || ['auto', 'low', 'medium', 'high'];
+
+      const pill = document.createElement('div');
+      pill.className = `flex items-center rounded-lg border transition overflow-hidden ${
+        on
+          ? 'bg-white border-stone-300/90 text-stone-900 shadow-sm dark:bg-white/[0.08] dark:border-white/25 dark:text-white'
+          : 'bg-stone-200/40 border-stone-200/80 text-stone-400 dark:bg-white/[0.02] dark:border-white/[0.06] dark:text-slate-500'
+      }`;
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium hover:bg-stone-100/80 dark:hover:bg-white/[0.05] transition';
+      toggleBtn.title = m.configured ? `Ativar/desativar ${m.short}` : `${m.env_key} não configurada`;
+      toggleBtn.innerHTML = `
+        <span class="w-2 h-2 rounded-full" style="background:${on ? m.color : '#a8a29e'}"></span>
+        <span>${m.short}</span>
+        ${!m.configured ? '<span class="text-[9px] text-amber-600 dark:text-amber-400">!</span>' : ''}
+      `;
+      toggleBtn.onclick = async () => {
+        activeModels[key] = !activeModels[key];
+        renderModelToggles();
+        await persistSettings({ active_models: activeModels });
+      };
+
+      const verSelect = document.createElement('select');
+      verSelect.className = `bg-transparent border-l border-stone-200 dark:border-white/[0.1] px-2 py-1 text-[11px] font-mono focus:outline-none cursor-pointer max-w-[155px] ${
+        on ? 'text-stone-700 dark:text-slate-200' : 'text-stone-400 dark:text-slate-500'
+      }`;
+      verSelect.title = `Versão do ${m.short}`;
+
+      const allOptions = versions.includes(curVer) ? versions : [curVer, ...versions];
+      allOptions.forEach(ver => {
+        const opt = document.createElement('option');
+        opt.value = ver;
+        opt.textContent = ver;
+        opt.className = 'bg-[#fdfcf9] text-stone-900 dark:bg-[#181c25] dark:text-white';
+        if (ver === curVer) opt.selected = true;
+        verSelect.appendChild(opt);
+      });
+
+      const customOpt = document.createElement('option');
+      customOpt.value = '__custom__';
+      customOpt.textContent = '+ ID personalizado...';
+      customOpt.className = 'bg-[#fdfcf9] text-blue-600 dark:bg-[#181c25] dark:text-blue-300';
+      verSelect.appendChild(customOpt);
+
+      verSelect.onchange = async () => {
+        let chosen = verSelect.value;
+        if (chosen === '__custom__') {
+          const typed = window.prompt(`Digita o ID exato do modelo ${m.short}:`, curVer);
+          if (!typed || !typed.trim()) {
+            verSelect.value = curVer;
+            return;
+          }
+          chosen = typed.trim();
+        }
+        selectedVersions[key] = chosen;
+        await persistSettings({ selected_models: { [key]: chosen } });
+        renderModelToggles();
+      };
+
+      const effSelect = document.createElement('select');
+      const highTier = curEff === 'xhigh' || curEff === 'max';
+      effSelect.className = `bg-transparent border-l border-stone-200 dark:border-white/[0.1] px-1.5 py-1 text-[11px] font-mono focus:outline-none cursor-pointer ${
+        !on
+          ? 'text-stone-400 dark:text-slate-500'
+          : (highTier ? 'text-amber-700 dark:text-amber-300 font-semibold' : 'text-indigo-700 dark:text-indigo-300')
+      }`;
+      effSelect.title = `Nível de raciocínio (${m.effort_param || 'effort'}) do ${m.short}`;
+
+      effortOpts.forEach(eff => {
+        const opt = document.createElement('option');
+        opt.value = eff;
+        opt.textContent = `⚡ ${EFFORT_LABELS[eff] || eff}`;
+        opt.className = 'bg-[#fdfcf9] text-stone-900 dark:bg-[#181c25] dark:text-white';
+        if (eff === curEff) opt.selected = true;
+        effSelect.appendChild(opt);
+      });
+
+      effSelect.onchange = async () => {
+        selectedEfforts[key] = effSelect.value;
+        await persistSettings({ model_efforts: { [key]: effSelect.value } });
+        renderModelToggles();
+      };
+
+      pill.appendChild(toggleBtn);
+      pill.appendChild(verSelect);
+      pill.appendChild(effSelect);
+      container.appendChild(pill);
+    });
+
+    updateJudgeOptions();
+    updateActiveSummary();
+  }
+
+  function updateJudgeOptions() {
+    const sel = document.getElementById('judge-select');
+    const current = sel.value;
+    Array.from(sel.options).forEach(opt => {
+      const k = opt.value;
+      const ver = selectedVersions[k] || CONFIG.models[k]?.model_id || '';
+      const eff = selectedEfforts[k] || 'auto';
+      const short = CONFIG.models[k]?.short || k;
+      opt.textContent = ver ? `${short} (${ver} · ${eff})` : short;
+    });
+    sel.value = current;
+  }
+
+  async function refreshModelsFromApi() {
+    const btn = document.getElementById('refresh-models-btn');
+    const status = document.getElementById('refresh-status');
+    btn.disabled = true;
+    btn.textContent = '↻ A buscar...';
+    status.classList.remove('hidden');
+    status.textContent = 'A consultar as versões disponíveis nas APIs...';
+
+    try {
+      const res = await fetch('/api/models/refresh', { method: 'POST' });
+      const data = await res.json();
+      if (data.settings) {
+        CONFIG.settings = data.settings;
+        Object.keys(CONFIG.models).forEach(k => {
+          CONFIG.models[k].available_models = data.settings.available_models[k];
+          CONFIG.models[k].model_id = data.settings.selected_models[k];
+          selectedVersions[k] = data.settings.selected_models[k];
+        });
+        renderModelToggles();
+      }
+      const okParts = Object.entries(data.refreshed || {}).map(([k, n]) => `${CONFIG.models[k].short}: ${n} modelos`);
+      const errParts = Object.entries(data.errors || {}).map(([k, e]) => `${CONFIG.models[k].short}: ${e}`);
+      status.textContent = [...okParts, ...errParts].join(' · ') || 'Atualização concluída.';
+      setTimeout(() => status.classList.add('hidden'), 6000);
+    } catch (err) {
+      status.textContent = `Erro ao consultar APIs: ${err.message}`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '↻ API';
+    }
+  }
+
+  function updateActiveSummary() {
+    const el = document.getElementById('active-summary');
+    if (appMode === 'kimi') {
+      const p = CONFIG?.kimi_providers?.[kimiCfg.provider];
+      const lbl = p ? p.label : kimiCfg.provider;
+      const effTxt = kimiCfg.provider === 'venice' ? ` [${kimiCfg.reasoning_effort}]` : '';
+      el.textContent = `🔥 Kimi isolado: ${lbl}${effTxt} · Temp ${kimiCfg.temperature}`;
+      return;
+    }
+    const enabled = Object.keys(activeModels).filter(k => activeModels[k]);
+    const judgeKey = document.getElementById('judge-select').value;
+    const judgeVer = selectedVersions[judgeKey] || CONFIG.models[judgeKey]?.short || judgeKey;
+    const judgeEff = selectedEfforts[judgeKey] || 'auto';
+    if (enabled.length === 0) {
+      el.innerHTML = '<span class="text-amber-600 dark:text-amber-400">Ativa pelo menos 1 modelo acima.</span>';
+    } else if (enabled.length === 1) {
+      const k = enabled[0];
+      el.textContent = `Direto: ${selectedVersions[k]} [${selectedEfforts[k]}]`;
+    } else {
+      const names = enabled.map(k => `${selectedVersions[k]} [${selectedEfforts[k]}]`).join(' + ');
+      el.textContent = `Paralelo: ${names} → 🎲 ${judgeVer} [${judgeEff}]`;
+    }
+  }
+
+  document.getElementById('judge-select').addEventListener('change', async (e) => {
+    updateActiveSummary();
+    await persistSettings({ judge_model: e.target.value });
+  });
+
+  function setSearchMode(mode, shouldSave = true) {
+    searchMode = mode;
+    document.querySelectorAll('.search-btn').forEach(b => {
+      const active = b.dataset.mode === mode;
+      b.className = `search-btn px-2 py-0.5 rounded-md transition ${
+        active
+          ? 'bg-white text-stone-900 shadow-sm dark:bg-blue-600 dark:text-white font-medium'
+          : 'text-stone-600 hover:text-stone-900 dark:text-slate-400 dark:hover:text-white'
+      }`;
+    });
+    if (shouldSave) persistSettings({ search_mode: mode });
+  }
+
+  function renderQuotaBars() {
+    const container = document.getElementById('quota-bars');
+    container.innerHTML = '';
+    const providers = CONFIG.usage?.providers || {};
+    Object.entries(CONFIG.models).forEach(([key, m]) => {
+      const u = providers[key];
+      if (!u) return;
+      const used = (u.used_input_tokens || 0) + (u.used_output_tokens || 0) + (u.used_thinking_tokens || 0);
+      const quota = u.token_quota || 1;
+      const remaining = Math.max(0, quota - used);
+      const pctLeft = Math.max(0, Math.min(100, (remaining / quota) * 100));
+      const rlText = u.ratelimit_remaining_tokens != null
+        ? ` · API/min: ${fmtTokens(u.ratelimit_remaining_tokens)}`
+        : '';
+
+      const row = document.createElement('div');
+      row.innerHTML = `
+        <div class="flex justify-between items-center mb-1">
+          <span class="font-medium text-stone-700 dark:text-slate-300 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full" style="background:${m.color}"></span>${m.short}
+          </span>
+          <span class="font-mono text-[10px] text-stone-500 dark:text-slate-400">${fmtTokens(remaining)} rest.${rlText}</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-stone-300/70 dark:bg-white/[0.07] overflow-hidden">
+          <div class="h-full rounded-full transition-all" style="width:${pctLeft}%; background:${m.color}"></div>
+        </div>
+        <div class="flex justify-between text-[10px] text-stone-500 dark:text-slate-500 mt-0.5 font-mono">
+          <span>$${(u.spent_usd || 0).toFixed(4)} / $${(u.budget_usd || 0).toFixed(2)}</span>
+          <span>${pctLeft.toFixed(0)}%</span>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  async function loadChatList() {
+    const res = await fetch('/api/chats', { cache: 'no-store' });
+    const data = await res.json();
+    const chats = data.chats || [];
+    const list = document.getElementById('chat-list');
+    const countEl = document.getElementById('history-count');
+    if (countEl) countEl.textContent = `Histórico (${chats.length})`;
+    list.innerHTML = '';
+
+    if (!chats.length) {
+      list.innerHTML = '<div class="text-xs text-stone-500 dark:text-slate-500 px-3 py-4 text-center">Nenhuma conversa guardada ainda.</div>';
+      return [];
+    }
+    chats.forEach(c => {
+      const active = c.id === currentChatId;
+      const row = document.createElement('div');
+      row.className = `group flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-xs transition ${
+        active
+          ? 'bg-white text-stone-900 shadow-sm border border-stone-200/80 dark:border-transparent dark:bg-white/[0.09] dark:text-white font-medium'
+          : 'text-stone-600 hover:bg-stone-900/[0.04] hover:text-stone-900 dark:text-slate-400 dark:hover:bg-white/[0.04] dark:hover:text-slate-200'
+      }`;
+      row.innerHTML = `
+        <div class="min-w-0 flex-1" onclick="openChat('${c.id}')">
+          <div class="truncate">${escHtml(c.title)}</div>
+          <div class="text-[10px] text-stone-400 dark:text-slate-500">${c.message_count || 0} msg(s)</div>
+        </div>
+        <button onclick="deleteChat(event, '${c.id}')" class="opacity-0 group-hover:opacity-100 text-stone-400 hover:text-red-600 dark:text-slate-500 dark:hover:text-red-400 pl-2">✕</button>
+      `;
+      list.appendChild(row);
+    });
+    return chats;
+  }
+
+  async function openChat(id) {
+    const res = await fetch(`/api/chats/${id}`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const chat = await res.json();
+    currentChatId = chat.id;
+    currentMessages = chat.messages || [];
+    localStorage.setItem(LAST_CHAT_STORAGE_KEY, currentChatId);
+    renderMessages();
+    loadChatList();
+  }
+
+  function newChat() {
+    currentChatId = null;
+    currentMessages = [];
+    localStorage.removeItem(LAST_CHAT_STORAGE_KEY);
+    renderMessages();
+    loadChatList();
+    document.getElementById('prompt-input').focus();
+  }
+
+  async function deleteChat(ev, id) {
+    ev.stopPropagation();
+    await fetch(`/api/chats/${id}`, { method: 'DELETE' });
+    if (currentChatId === id) newChat();
+    else loadChatList();
+  }
+
+  function updateSessionCost() {
+    const total = currentMessages.reduce((acc, m) => acc + (m.total_cost_usd || 0), 0);
+    document.getElementById('session-cost').textContent = `$${total.toFixed(4)}`;
+  }
+
+  function renderMessages() {
+    const list = document.getElementById('messages-list');
+    list.innerHTML = '';
+    updateSessionCost();
+
+    if (!currentMessages.length) {
+      list.innerHTML = `
+        <div class="text-center py-20 space-y-3">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-emerald-500 flex items-center justify-center text-xl font-bold text-white shadow-md">F</div>
+          <h1 class="text-2xl font-semibold text-stone-900 dark:text-white tracking-tight">Fusion AI v2.4</h1>
+          <p class="text-sm text-stone-500 dark:text-slate-400 max-w-md mx-auto">
+            Controla a <b class="text-stone-800 dark:text-slate-200">versão</b> e o <b class="text-stone-800 dark:text-slate-200">nível de raciocínio (⚡)</b> de cada modelo no topo, envia imagens e compara tudo com <b class="text-stone-800 dark:text-slate-200">Juiz Cego</b>.
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    currentMessages.forEach((msg, idx) => {
+      if (msg.role === 'user') {
+        const el = document.createElement('div');
+        el.className = 'flex justify-end';
+        const imgs = msg.images || [];
+        const imgsHtml = imgs.length
+          ? `<div class="flex flex-wrap gap-2 ${msg.content ? 'mb-2' : ''}">
+              ${imgs.map(img => {
+                const src = img.url || img.data_url || '';
+                const isPdf = img.mime_type === 'application/pdf' || (img.name || '').toLowerCase().endsWith('.pdf');
+                if (isPdf) {
+                  const pagesTxt = img.pages ? ` (${img.pages} pág.)` : '';
+                  const hrefAttr = img.url ? `href="${escHtml(img.url)}" target="_blank" rel="noopener"` : 'href="#" onclick="return false"';
+                  return `<a ${hrefAttr} class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/80 dark:bg-white/[0.08] border border-stone-300/80 dark:border-white/15 text-xs font-medium text-stone-800 dark:text-slate-100 hover:border-red-400 transition"><span>📄</span><span class="max-w-[240px] truncate">${escHtml(img.name || 'documento.pdf')}</span><span class="text-[10px] opacity-70">${pagesTxt}</span></a>`;
+                }
+                return `<img src="${escHtml(src)}" alt="${escHtml(img.name || 'imagem')}" onclick="openLightbox('${escHtml(src)}')" class="max-h-56 max-w-xs rounded-lg border border-stone-300/80 dark:border-white/10 object-cover cursor-zoom-in" />`;
+              }).join('')}
+            </div>`
+          : '';
+        el.innerHTML = `
+          <div class="max-w-2xl rounded-2xl rounded-tr-sm bg-[#ece8df] dark:bg-[#1f2636] border border-stone-300/70 dark:border-white/[0.08] px-4 py-3 text-sm text-stone-900 dark:text-white leading-relaxed">
+            ${imgsHtml}
+            ${msg.content ? `<div class="whitespace-pre-wrap">${escHtml(msg.content)}</div>` : ''}
+          </div>
+        `;
+        list.appendChild(el);
+      } else {
+        list.appendChild(buildAssistantCard(msg, idx));
+      }
+    });
+
+    scrollToBottom();
+  }
+
+  function buildAssistantCard(msg, msgIdx) {
+    const card = document.createElement('div');
+    card.className = 'space-y-3';
+
+    const blindEntries = Object.entries(msg.blind_map || {});
+    const blindHtml = blindEntries.length
+      ? `<div class="flex flex-wrap items-center gap-1.5 text-[11px] bg-stone-200/60 dark:bg-white/[0.03] border border-stone-300/70 dark:border-white/[0.07] rounded-lg px-2.5 py-1">
+          <span class="text-indigo-700 dark:text-indigo-300 font-medium">🎲 Sorteio Juiz Cego:</span>
+          ${blindEntries.map(([letter, info]) => `
+            <span class="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded bg-white/90 dark:bg-white/[0.05] border border-stone-200/80 dark:border-transparent font-mono">
+              <b class="text-stone-900 dark:text-white">${letter}</b>
+              <span class="text-stone-400 dark:text-slate-400">=</span>
+              <span class="w-1.5 h-1.5 rounded-full" style="background:${info.color}"></span>
+              <span class="text-stone-800 dark:text-slate-200">${escHtml(info.model_id || info.short)}${info.effort && info.effort !== 'auto' ? ` · ${escHtml(info.effort)}` : ''}</span>
+            </span>
+          `).join('')}
+        </div>`
+      : '';
+
+    const metaHtml = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        ${blindHtml || '<div class="text-xs text-stone-500 dark:text-slate-400">⚡ Resposta direta</div>'}
+        <div class="flex items-center gap-2 text-[11px] font-mono text-stone-500 dark:text-slate-400">
+          <span>⏱ ${msg.total_elapsed_sec || 0}s</span>
+          <span>·</span>
+          <span class="text-emerald-700 dark:text-emerald-400 font-medium">$${(msg.total_cost_usd || 0).toFixed(4)}</span>
+        </div>
+      </div>
+    `;
+    card.insertAdjacentHTML('beforeend', metaHtml);
+
+    const tabsData = [];
+    if (msg.judge) {
+      tabsData.push({
+        key: 'judge',
+        label: `⚖️ Juiz (${msg.judge.model_id || msg.judge.model_name})`,
+        color: '#6366f1',
+        effort: msg.judge.effort,
+        elapsed: msg.judge.elapsed_sec,
+        thinkElapsed: msg.judge.think_elapsed_sec,
+        thinking: msg.judge.thinking,
+        answer: msg.judge.raw_blind_answer,
+        error: msg.judge.error,
+        isJudge: true,
+        inTok: msg.judge.input_tokens,
+        outTok: msg.judge.output_tokens,
+        thinkTok: msg.judge.thinking_tokens,
+        cost: msg.judge.cost_usd,
+      });
+    }
+    Object.values(msg.models || {}).forEach(m => {
+      tabsData.push({
+        key: m.model_key,
+        label: m.model_id || CONFIG.models[m.model_key]?.short || m.model_name,
+        fullName: m.model_name,
+        effort: m.effort,
+        color: getModelMeta(m.model_key)?.color || '#94a3b8',
+        elapsed: m.elapsed_sec,
+        thinkElapsed: m.think_elapsed_sec,
+        thinking: m.thinking,
+        answer: m.answer,
+        error: m.error,
+        inTok: m.input_tokens,
+        outTok: m.output_tokens,
+        thinkTok: m.thinking_tokens,
+        cost: m.cost_usd,
+      });
+    });
+
+    if (tabsData.length) {
+      const details = document.createElement('details');
+      details.className = 'rounded-xl bg-[#f1efe9] dark:bg-[#141821] border border-stone-200/90 dark:border-white/[0.07] overflow-hidden';
+      const timingSummary = tabsData.map(t =>
+        t.error
+          ? `<span class="text-red-600 dark:text-red-400">✕ ${escHtml(t.label)}</span>`
+          : `<span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" style="background:${t.color}"></span>${escHtml(t.label)}${t.effort ? ` <span class="text-indigo-700 dark:text-indigo-300">[${escHtml(t.effort)}]</span>` : ''} <b class="text-stone-800 dark:text-slate-200">${t.elapsed || 0}s</b></span>`
+      ).join('<span class="text-stone-400 dark:text-slate-600">·</span>');
+
+      details.innerHTML = `
+        <summary class="px-3.5 py-2.5 cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs text-stone-700 dark:text-slate-300 hover:bg-stone-200/50 dark:hover:bg-white/[0.03]">
+          <span class="font-medium text-indigo-700 dark:text-indigo-300">🧠 Ver raciocínio e respostas individuais</span>
+          <span class="flex flex-wrap items-center gap-2 font-mono text-[11px] text-stone-500 dark:text-slate-400">${timingSummary}</span>
+        </summary>
+        <div class="border-t border-stone-200 dark:border-white/[0.06] p-3 space-y-3">
+          <div class="flex flex-wrap gap-1.5" id="tabs-bar-${msgIdx}"></div>
+          <div id="tab-body-${msgIdx}" class="space-y-3 text-xs"></div>
+        </div>
+      `;
+
+      const renderTab = (tabKey) => {
+        const bar = details.querySelector(`#tabs-bar-${msgIdx}`);
+        const body = details.querySelector(`#tab-body-${msgIdx}`);
+        bar.innerHTML = '';
+        tabsData.forEach(t => {
+          const active = t.key === tabKey;
+          const b = document.createElement('button');
+          b.className = `px-2.5 py-1 rounded-lg text-[11px] font-medium border transition ${
+            active
+              ? 'bg-white border-stone-300 text-stone-900 shadow-sm dark:bg-white/[0.1] dark:border-white/20 dark:text-white'
+              : 'bg-transparent border-stone-300/60 text-stone-600 hover:text-stone-900 dark:border-white/[0.06] dark:text-slate-400 dark:hover:text-white'
+          }`;
+          b.textContent = t.error ? `${t.label} (erro)` : `${t.label} (${t.elapsed || 0}s)`;
+          b.onclick = () => renderTab(t.key);
+          bar.appendChild(b);
+        });
+
+        const cur = tabsData.find(t => t.key === tabKey) || tabsData[0];
+        body.innerHTML = '';
+
+        if (cur.error) {
+          body.innerHTML = `<div class="p-3 rounded-lg bg-red-500/10 border border-red-500/25 text-red-700 dark:text-red-300 font-mono whitespace-pre-wrap">${escHtml(cur.error)}</div>`;
+          return;
+        }
+
+        body.insertAdjacentHTML('beforeend', `
+          <div class="flex flex-wrap gap-3 text-[11px] font-mono text-stone-500 dark:text-slate-400">
+            ${cur.effort ? `<span>⚡ Esforço: <b class="text-amber-700 dark:text-amber-300">${escHtml(cur.effort)}</b></span>` : ''}
+            ${cur.thinkElapsed ? `<span>🧠 Pensamento: <b class="text-indigo-700 dark:text-indigo-300">${cur.thinkElapsed}s</b></span>` : ''}
+            <span>⏱ Total: <b class="text-stone-900 dark:text-white">${cur.elapsed}s</b></span>
+            <span>Tokens In: <b class="text-stone-900 dark:text-white">${fmtTokens(cur.inTok)}</b></span>
+            <span>Out: <b class="text-stone-900 dark:text-white">${fmtTokens(cur.outTok)}</b></span>
+            ${cur.thinkTok ? `<span>Raciocínio: <b class="text-indigo-700 dark:text-indigo-300">${fmtTokens(cur.thinkTok)}</b></span>` : ''}
+            <span>Custo: <b class="text-emerald-700 dark:text-emerald-400">$${(cur.cost || 0).toFixed(5)}</b></span>
+          </div>
+        `);
+
+        if (cur.thinking) {
+          body.insertAdjacentHTML('beforeend', `
+            <div class="thinking-box rounded-lg p-3 space-y-1">
+              <div class="text-[10px] uppercase tracking-wider font-semibold text-indigo-600 dark:text-indigo-400">Cadeia de Raciocínio</div>
+              <div class="text-xs text-stone-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed font-mono">${escHtml(cur.thinking)}</div>
+            </div>
+          `);
+        } else {
+          body.insertAdjacentHTML('beforeend', `<div class="text-[11px] text-stone-500 dark:text-slate-500 italic">Este modelo não devolveu bloco de pensamento separado neste turno.</div>`);
+        }
+
+        if (cur.answer) {
+          const ansWrap = document.createElement('div');
+          ansWrap.className = 'rounded-lg bg-[#fdfcf9] dark:bg-white/[0.02] border border-stone-200 dark:border-white/[0.05] p-3';
+          ansWrap.innerHTML = `<div class="text-[10px] uppercase tracking-wider font-semibold text-stone-500 dark:text-slate-400 mb-2">${cur.isJudge ? 'Texto bruto antes de restaurar os nomes (visão A/B/C)' : 'Resposta individual'}</div>`;
+          const md = renderMarkdown(cur.answer);
+          md.className = 'prose-custom text-xs';
+          ansWrap.appendChild(md);
+          body.appendChild(ansWrap);
+        }
+      };
+
+      renderTab(tabsData[0].key);
+      card.appendChild(details);
+    }
+
+    const answerBox = document.createElement('div');
+    answerBox.className = 'rounded-2xl bg-[#fdfcf9] dark:bg-[#161a23] border border-stone-200/90 dark:border-white/[0.07] p-5 shadow-sm';
+    const rendered = renderMarkdown(msg.content);
+    rendered.className = 'prose-custom text-[14.5px]';
+    answerBox.appendChild(rendered);
+
+    if (msg.web_sources && msg.web_sources.length) {
+      const srcWrap = document.createElement('div');
+      srcWrap.className = 'mt-4 pt-3 border-t border-stone-200 dark:border-white/[0.07] flex flex-wrap gap-1.5';
+      srcWrap.innerHTML = `<span class="text-[11px] text-stone-500 dark:text-slate-400 w-full mb-1">🌐 Fontes Web consultadas:</span>` +
+        msg.web_sources.map(s => `
+          <a href="${escHtml(s.url)}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200/80 dark:bg-white/[0.04] dark:hover:bg-white/[0.09] border border-stone-200 dark:border-white/[0.07] text-[11px] text-blue-700 dark:text-blue-300 max-w-xs truncate">
+            ↗ ${escHtml(s.title || s.url)}
+          </a>
+        `).join('');
+      answerBox.appendChild(srcWrap);
+    }
+
+    card.appendChild(answerBox);
+    return card;
+  }
+
+  function scrollToBottom() {
+    const c = document.getElementById('messages-container');
+    c.scrollTop = c.scrollHeight;
+  }
+
+  async function sendMessage() {
+    if (isStreaming) return;
+    const input = document.getElementById('prompt-input');
+    const prompt = input.value.trim();
+    const enabled = Object.keys(activeModels).filter(k => activeModels[k]);
+    const imagesToSend = pendingImages.map(i => ({
+      name: i.name,
+      mime_type: i.mime_type,
+      data_url: i.data_url,
+    }));
+
+    if (appMode === 'kimi' ? (!prompt && !imagesToSend.length) : ((!prompt && !imagesToSend.length) || !enabled.length)) return;
+
+    isStreaming = true;
+    liveModelTimers = {};
+    judgeStartTs = null;
+    input.value = '';
+    input.style.height = 'auto';
+    pendingImages = [];
+    renderPendingImages();
+    activeRequestId = 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    activeAbortController = new AbortController();
+    userStoppedStream = false;
+    setStreamingUi(true);
+
+    currentMessages.push({
+      role: 'user',
+      content: prompt,
+      images: imagesToSend,
+    });
+    renderMessages();
+
+    const list = document.getElementById('messages-list');
+    const liveCard = document.createElement('div');
+    liveCard.className = 'rounded-2xl bg-[#fdfcf9] dark:bg-[#141821] border border-stone-200/90 dark:border-white/[0.08] p-4 space-y-3 shadow-sm';
+    liveCard.innerHTML = `
+      <div class="flex items-center justify-between text-xs gap-2">
+        <span id="live-stage" class="text-blue-700 dark:text-blue-300 font-medium flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-blue-500 dark:bg-blue-400 pulse-dot"></span> A iniciar...
+        </span>
+        <div class="flex items-center gap-2">
+          <span id="live-clock" class="font-mono text-stone-500 dark:text-slate-400">0.0s</span>
+          <button type="button" onclick="stopGeneration()" class="px-2 py-0.5 rounded-md bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-700 dark:text-red-300 text-[11px] font-semibold transition">⏹ Stop</button>
+        </div>
+      </div>
+      <div id="live-grid" class="grid grid-cols-1 gap-3"></div>
+      <div id="live-judge-wrap" class="hidden"></div>
+    `;
+    list.appendChild(liveCard);
+    scrollToBottom();
+
+    const startTime = performance.now();
+    const clockTimer = setInterval(() => {
+      const now = performance.now();
+      const el = document.getElementById('live-clock');
+      if (el) el.textContent = ((now - startTime) / 1000).toFixed(1) + 's';
+      Object.entries(liveModelTimers).forEach(([k, info]) => {
+        if (!info.done) {
+          const tel = document.getElementById(`timer-${k}`);
+          if (tel) tel.textContent = ((now - info.start) / 1000).toFixed(1) + 's';
+        }
+      });
+      if (judgeStartTs) {
+        const jel = document.getElementById('timer-judge');
+        if (jel) jel.textContent = ((now - judgeStartTs) / 1000).toFixed(1) + 's';
+      }
+    }, 100);
+
+    try {
+      const resp = await fetch('/api/chat/stream', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: activeAbortController.signal,
+        body: JSON.stringify(
+          appMode === 'kimi'
+            ? {
+                request_id: activeRequestId,
+                mode: 'kimi',
+                chat_id: currentChatId,
+                prompt,
+                images: imagesToSend,
+                kimi: kimiCfg,
+                search_mode: searchMode,
+              }
+            : {
+                request_id: activeRequestId,
+                mode: 'fusion',
+                chat_id: currentChatId,
+                prompt,
+                images: imagesToSend,
+                models: enabled,
+                model_versions: selectedVersions,
+                model_efforts: selectedEfforts,
+                judge_model: document.getElementById('judge-select').value,
+                search_mode: searchMode,
+                model_system_prompts: behaviorCfg.model_system_prompts,
+                model_temperatures: behaviorCfg.model_temperatures,
+                gemini_block_none: behaviorCfg.gemini_block_none,
+              }
+        ),
+      });
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const chunks = buffer.split('\n\n');
+        buffer = chunks.pop();
+
+        for (const chunk of chunks) {
+          if (!chunk.startsWith('data: ')) continue;
+          const ev = JSON.parse(chunk.slice(6));
+          handleStreamEvent(ev);
+        }
+      }
+    } catch (err) {
+      if (err.name === 'AbortError' || userStoppedStream) {
+        const partialModels = {};
+        document.querySelectorAll('[id^="live-card-"]').forEach(card => {
+          const mk = card.id.replace('live-card-', '');
+          const thinkBox = document.getElementById(`think-${mk}`);
+          const thinkTxt = thinkBox && thinkBox.dataset.started === '1' ? thinkBox.textContent : '';
+          const timerEl = document.getElementById(`timer-${mk}`);
+          const elapsed = timerEl ? parseFloat(timerEl.textContent) || 0 : 0;
+          const meta = getModelMeta(mk);
+          partialModels[mk] = {
+            model_key: mk,
+            model_id: selectedVersions[mk] || meta?.model_id || mk,
+            model_name: meta?.short || mk,
+            thinking: thinkTxt,
+            answer: '(Stopped before completion)',
+            elapsed_sec: elapsed,
+            cost_usd: 0,
+          };
+        });
+        currentMessages.push({
+          role: 'assistant',
+          content: '⏹ **Generation stopped by user.**',
+          total_elapsed_sec: 0,
+          total_cost_usd: 0,
+          models: partialModels,
+        });
+      } else {
+        currentMessages.push({
+          role: 'assistant',
+          content: `Erro de ligação ao servidor local: ${err.message}`,
+          total_elapsed_sec: 0,
+          total_cost_usd: 0,
+        });
+      }
+    } finally {
+      clearInterval(clockTimer);
+      isStreaming = false;
+      activeAbortController = null;
+      activeRequestId = null;
+      setStreamingUi(false);
+      renderMessages();
+      renderQuotaBars();
+      loadChatList();
+    }
+  }
+
+  function handleStreamEvent(ev) {
+    const stageEl = document.getElementById('live-stage');
+    const gridEl = document.getElementById('live-grid');
+
+    if (ev.type === 'chat_meta') {
+      currentChatId = ev.chat_id;
+      localStorage.setItem(LAST_CHAT_STORAGE_KEY, currentChatId);
+      if (ev.saved_images && currentMessages.length) {
+        const lastUser = [...currentMessages].reverse().find(m => m.role === 'user');
+        if (lastUser && ev.saved_images.length) lastUser.images = ev.saved_images;
+      }
+      loadChatList();
+    } else if (ev.type === 'status') {
+      if (stageEl) stageEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-500 dark:bg-blue-400 pulse-dot"></span> ${escHtml(ev.text)}`;
+    } else if (ev.type === 'models_start') {
+      if (stageEl) stageEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500 dark:bg-indigo-400 pulse-dot"></span> A consultar ${ev.models.length} modelo(s) em paralelo...`;
+      if (gridEl) {
+        const now = performance.now();
+        gridEl.innerHTML = ev.models.map(k => {
+          liveModelTimers[k] = { start: now, done: false };
+          const meta = getModelMeta(k);
+          const ver = (ev.versions && ev.versions[k]) || selectedVersions[k] || meta?.short || k;
+          const eff = (ev.efforts && ev.efforts[k]) || selectedEfforts[k] || 'auto';
+          return `
+            <div id="live-card-${k}" class="rounded-xl bg-[#f6f4ee] dark:bg-[#0e1118] border border-stone-200/90 dark:border-white/[0.08] overflow-hidden">
+              <div class="px-3 py-2 bg-stone-200/40 dark:bg-white/[0.02] border-b border-stone-200 dark:border-white/[0.06] flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2 font-medium text-stone-900 dark:text-white flex-wrap">
+                  <span id="dot-${k}" class="w-2 h-2 rounded-full pulse-dot" style="background:${meta?.color || '#f97316'}"></span>
+                  <span>${escHtml(meta?.short || k)}</span>
+                  <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/90 dark:bg-white/[0.06] border border-stone-200 dark:border-transparent text-stone-700 dark:text-slate-300">${escHtml(ver)}</span>
+                  <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">⚡ ${escHtml(eff)}</span>
+                  <span id="status-${k}" class="text-[11px] font-normal text-indigo-700 dark:text-indigo-300">A pensar...</span>
+                </div>
+                <span id="timer-${k}" class="font-mono text-[11px] text-stone-500 dark:text-slate-400">0.0s</span>
+              </div>
+              <div id="think-${k}" class="p-3 max-h-44 overflow-y-auto font-mono text-[11px] text-stone-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
+                <span class="text-stone-400 dark:text-slate-500 italic">A aguardar fluxo de raciocínio...</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+        scrollToBottom();
+      }
+    } else if (ev.type === 'model_thinking') {
+      const box = document.getElementById(`think-${ev.model_key}`);
+      if (box) {
+        if (box.dataset.started !== '1') {
+          box.textContent = '';
+          box.dataset.started = '1';
+        }
+        box.textContent += ev.delta;
+        box.scrollTop = box.scrollHeight;
+      }
+    } else if (ev.type === 'model_phase') {
+      const st = document.getElementById(`status-${ev.model_key}`);
+      if (st) st.textContent = ev.text;
+    } else if (ev.type === 'model_done') {
+      if (liveModelTimers[ev.model_key]) liveModelTimers[ev.model_key].done = true;
+      const dot = document.getElementById(`dot-${ev.model_key}`);
+      const st = document.getElementById(`status-${ev.model_key}`);
+      const timer = document.getElementById(`timer-${ev.model_key}`);
+      const box = document.getElementById(`think-${ev.model_key}`);
+      if (dot) dot.classList.remove('pulse-dot');
+      if (st) {
+        st.className = 'text-[11px] font-medium text-emerald-700 dark:text-emerald-400';
+        st.textContent = ev.result.think_elapsed_sec
+          ? `✓ Concluído (pensamento: ${ev.result.think_elapsed_sec}s)`
+          : '✓ Concluído';
+      }
+      if (timer) timer.textContent = `${ev.result.elapsed_sec}s`;
+      if (box && box.dataset.started !== '1') {
+        box.innerHTML = '<span class="text-stone-400 dark:text-slate-500 italic">Concluído sem bloco de pensamento separado.</span>';
+      }
+    } else if (ev.type === 'model_error') {
+      if (liveModelTimers[ev.model_key]) liveModelTimers[ev.model_key].done = true;
+      const dot = document.getElementById(`dot-${ev.model_key}`);
+      const st = document.getElementById(`status-${ev.model_key}`);
+      const box = document.getElementById(`think-${ev.model_key}`);
+      if (dot) { dot.classList.remove('pulse-dot'); dot.style.background = '#ef4444'; }
+      if (st) { st.className = 'text-[11px] font-medium text-red-600 dark:text-red-400'; st.textContent = '✕ Erro'; }
+      if (box) {
+        box.className = 'p-3 max-h-44 overflow-y-auto font-mono text-[11px] text-red-700 dark:text-red-300 bg-red-500/10 whitespace-pre-wrap';
+        box.textContent = ev.error;
+      }
+    } else if (ev.type === 'judge_start') {
+      judgeStartTs = performance.now();
+      if (stageEl) {
+        stageEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-purple-500 dark:bg-purple-400 pulse-dot"></span> 🎲 Juiz Cego (${escHtml(ev.judge_name)}) a avaliar respostas anónimas [${ev.slots.join(', ')}]...`;
+      }
+      const jw = document.getElementById('live-judge-wrap');
+      if (jw) {
+        jw.classList.remove('hidden');
+        jw.innerHTML = `
+          <div class="rounded-xl bg-purple-50/70 dark:bg-[#111322] border border-purple-200 dark:border-purple-500/30 overflow-hidden">
+            <div class="px-3 py-2 bg-purple-100/70 dark:bg-purple-500/10 border-b border-purple-200 dark:border-purple-500/20 flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2 font-medium text-purple-900 dark:text-purple-200 flex-wrap">
+                <span class="w-2 h-2 rounded-full bg-purple-500 dark:bg-purple-400 pulse-dot"></span>
+                <span>🎲 Juiz Cego (${escHtml(ev.judge_name)})</span>
+                <span id="status-judge" class="text-[11px] font-normal text-purple-700 dark:text-purple-300">A comparar [${ev.slots.join(', ')}]...</span>
+              </div>
+              <span id="timer-judge" class="font-mono text-[11px] text-purple-700 dark:text-purple-300">0.0s</span>
+            </div>
+            <div id="think-judge" class="p-3 max-h-48 overflow-y-auto font-mono text-[11px] text-stone-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
+              <span class="text-stone-400 dark:text-slate-500 italic">A aguardar raciocínio do Juiz...</span>
+            </div>
+          </div>
+        `;
+        scrollToBottom();
+      }
+    } else if (ev.type === 'judge_thinking') {
+      const box = document.getElementById('think-judge');
+      if (box) {
+        if (box.dataset.started !== '1') {
+          box.textContent = '';
+          box.dataset.started = '1';
+        }
+        box.textContent += ev.delta;
+        box.scrollTop = box.scrollHeight;
+      }
+    } else if (ev.type === 'judge_phase') {
+      const st = document.getElementById('status-judge');
+      if (st) st.textContent = ev.text;
+    } else if (ev.type === 'judge_error') {
+      const box = document.getElementById('think-judge');
+      if (box) {
+        box.className = 'p-3 font-mono text-[11px] text-red-700 dark:text-red-300 bg-red-500/10 whitespace-pre-wrap';
+        box.textContent = ev.error;
+      }
+    } else if (ev.type === 'complete') {
+      judgeStartTs = null;
+      currentMessages.push(ev.message);
+      if (ev.usage) CONFIG.usage = ev.usage;
+    }
+  }
+
+  async function openMemoryModal() {
+    const res = await fetch('/api/memory', { cache: 'no-store' });
+    const data = await res.json();
+    document.getElementById('memory-textarea').value = data.content || '';
+    document.getElementById('memory-modal').classList.remove('hidden');
+  }
+
+  async function saveMemory() {
+    const content = document.getElementById('memory-textarea').value;
+    await fetch('/api/memory', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content }),
+    });
+    closeModal('memory-modal');
+  }
+
+  function openQuotaModal() {
+    const form = document.getElementById('quota-form');
+    form.innerHTML = '';
+    const providers = CONFIG.usage?.providers || {};
+    Object.entries(CONFIG.models).forEach(([key, m]) => {
+      const u = providers[key] || {};
+      form.insertAdjacentHTML('beforeend', `
+        <div class="p-3 rounded-xl bg-[#f5f3ee] dark:bg-white/[0.03] border border-stone-200 dark:border-white/[0.07] space-y-2">
+          <div class="font-semibold text-stone-900 dark:text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full" style="background:${m.color}"></span> ${m.short} (${selectedVersions[key] || m.model_id} · ${selectedEfforts[key] || 'auto'})
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="block">
+              <span class="text-stone-500 dark:text-slate-400">Cota de Tokens</span>
+              <input id="q-tok-${key}" type="number" value="${u.token_quota || 2000000}" class="mt-1 w-full rounded-lg bg-white dark:bg-[#0f1218] border border-stone-300 dark:border-white/10 px-2.5 py-1.5 font-mono text-stone-900 dark:text-white" />
+            </label>
+            <label class="block">
+              <span class="text-stone-500 dark:text-slate-400">Orçamento (USD)</span>
+              <input id="q-usd-${key}" type="number" step="0.5" value="${u.budget_usd || 25}" class="mt-1 w-full rounded-lg bg-white dark:bg-[#0f1218] border border-stone-300 dark:border-white/10 px-2.5 py-1.5 font-mono text-stone-900 dark:text-white" />
+            </label>
+          </div>
+        </div>
+      `);
+    });
+    document.getElementById('quota-modal').classList.remove('hidden');
+  }
+
+  async function saveQuotas() {
+    const quotas = {};
+    Object.keys(CONFIG.models).forEach(k => {
+      quotas[k] = {
+        token_quota: Number(document.getElementById(`q-tok-${k}`).value),
+        budget_usd: Number(document.getElementById(`q-usd-${k}`).value),
+      };
+    });
+    const res = await fetch('/api/usage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ quotas }),
+    });
+    CONFIG.usage = await res.json();
+    renderQuotaBars();
+    closeModal('quota-modal');
+  }
+
+  async function resetUsage() {
+    const res = await fetch('/api/usage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reset: true }),
+    });
+    CONFIG.usage = await res.json();
+    renderQuotaBars();
+    closeModal('quota-modal');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.add('hidden');
+  }
+
+  const promptEl = document.getElementById('prompt-input');
+  promptEl.addEventListener('input', () => {
+    promptEl.style.height = 'auto';
+    promptEl.style.height = Math.min(promptEl.scrollHeight, 192) + 'px';
+  });
+  promptEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  init();
+</script>
+</body>
+</html>

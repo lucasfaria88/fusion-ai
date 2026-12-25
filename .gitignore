@@ -1,0 +1,18 @@
+# Secrets & personal data
+.env
+.env.*
+!.env.example
+memory.md
+chats/
+uploads/
+settings.json
+usage.json
+quotas.json
+
+# Python & macOS artifacts
+.venv/
+__pycache__/
+*.pyc
+*.bak*
+.DS_Store
+leads/
